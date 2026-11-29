@@ -1,12 +1,5 @@
 [
   {
-    "ran_at": "2026-11-17T08:15:57.187912Z",
-    "today": "2026-11-17",
-    "findings": [],
-    "finding_count": 0,
-    "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean. The audit ran at 08:15 UTC with 41 board rows and 4 picks logged. The counts reconcile (0 settled + 4 pending = 4), and the audit raised no findings.\n\n**FINDINGS:**\n- None. Having no settled picks this early is normal and not a finding.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
-  },
-  {
     "ran_at": "2026-11-17T10:03:44.059243Z",
     "today": "2026-11-17",
     "findings": [
@@ -552,5 +545,23 @@
     ],
     "finding_count": 2,
     "analysis": "## DAILY UI AUDIT\n\n**OVERALL:** Data is mostly healthy: 8 picks are logged, all pending, and nothing was graded early. The main issue is that the `plays_log` save gate has drifted from the board's unified filter, so 6 of 8 logged picks wouldn't pass the board's own filter today.\n\n**FINDINGS:**\n- **WARNING \u00b7 fails_unified_filter** \u00b7 6 of 8 logged pre-game picks fail the unified filter. The save gate is out of sync with the board gate, which is authoritative.\n- **INFO \u00b7 missing_ai_breakdown** \u00b7 2 unified-filter picks have no AI matchup/factors. Since 8 \u2212 6 = 2, these are likely the only picks that pass the filter, so none of today's valid picks may have a breakdown. This is worth a glance, but no fix is requested.\n\n## PASTE-READY PROMPT\n\n```\nFix the following issue in the sports-betting dashboard.\n\nFINDING: fails_unified_filter (WARNING)\nToday (2026-11-29), 6 of 8 picks in plays_log are pre-game picks that fail\nthe unified filter. The plays_log save gate has drifted from the board gate,\nwhich is the source of truth.\n\nTASKS:\n1. Locate the plays_log save path (the code that decides whether a pick is\n   written to plays_log) and the unified filter used by the board. Grep for\n   \"fails_unified_filter\" in the audit code to find where the check runs and\n   which filter function it calls.\n2. Make the save gate call the SAME unified filter function the board uses.\n   Remove any duplicated or legacy filter logic in the save path. Do not\n   copy the thresholds; import or share the one implementation.\n3. Inspect today's 6 offending rows and report which filter condition each\n   fails (e.g. a changed threshold, window, or market rule). This shows\n   whether they are stragglers from a prior filter or whether the save gate\n   is still letting them through.\n4. If they are stale stragglers, and only if they are pending with no\n   settlement, remove them from today's plays_log. Do not touch settled\n   rows. Show me the rows before deleting.\n5. Add a regression test or assertion: a pick that fails the unified\n   filter must not be persisted to plays_log.\n\nOPTIONAL, check only, no changes: the audit also reported\nmissing_ai_breakdown (INFO) on 2 picks. Tell me if the 2 passing picks are\nthe same ones missing AI matchup/factors, and whether the cause is the AI\ncall not firing, a cache miss on save, or the save path stripping fields.\n\nWhen done: run the tests, commit with a clear message, push, and bust the\ncache so the dashboard reflects the corrected plays_log.\n```"
+  },
+  {
+    "ran_at": "2026-11-29T08:24:22.148392Z",
+    "today": "2026-11-29",
+    "findings": [
+      {
+        "kind": "fails_unified_filter",
+        "severity": "WARNING",
+        "detail": "6 logged pre-game pick(s) don't pass the unified filter \u2014 plays_log save gate drifted (board gate is authoritative, these may be stragglers from a prior filter)"
+      },
+      {
+        "kind": "missing_ai_breakdown",
+        "severity": "INFO",
+        "detail": "2 unified-filter picks lack AI matchup/factors (AI call never fired, cache miss on save, or save path stripped fields)"
+      }
+    ],
+    "finding_count": 2,
+    "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Board and pick counts are consistent (34 rows, 8 picks, 8 pending, 0 settled, which is expected pre-game). One real issue: 6 of 8 logged picks fail the board's unified filter, which suggests the save gate has drifted.\n\n**FINDINGS:**\n- **WARNING \u00b7 fails_unified_filter:** 6 of 8 logged pre-game picks don't pass the unified filter. The `plays_log` save gate differs from the authoritative board gate, so these are likely stragglers from an older filter. They could inflate pick counts and record stats.\n- **INFO \u00b7 missing_ai_breakdown:** 2 unified-filter picks have no AI matchup/factors. These are the only 2 picks that pass the filter (8 \u2212 6), so every valid pick today lacks AI fields. That may be systemic rather than a one-off. No fix is required, but check it while you're in there.\n\n=== PASTE-READY PROMPT ===\n\n```\nFix a WARNING from today's UI audit (2026-11-29) on the sports-betting dashboard.\n\nFINDING: kind=`fails_unified_filter`. 6 of 8 logged pre-game picks in plays_log don't pass the unified filter. The plays_log save gate has drifted from the board gate, which is authoritative.\n\nTASKS:\n1. Locate the audit check that emits `fails_unified_filter` (grep for that string) and the plays_log save path. Identify the filter or gate predicate each one uses.\n2. Make the save gate call the same unified-filter function the board uses. Do not keep a duplicate or inline copy of the conditions. If the board's filter is inlined, extract it into one shared function and use it in both places.\n3. Find today's 6 offending picks (pending, pre-game, failing the unified filter). Do NOT delete them blindly. List them first with game, market, and the filter rule each fails. Then, if they are confirmed stale and unsettled, remove them or mark them as excluded, whichever matches how plays_log handles voided picks. Make sure picks_logged, pending, and any record/ROI stats exclude them.\n4. Add a regression test or assertion so the save gate and board filter can't diverge again. For example, run the same fixture through both and assert the same result.\n\nOPTIONAL (INFO, kind=`missing_ai_breakdown`): both picks that pass the unified filter today lack AI matchup/factors. Check whether the AI call fires on the save path, whether there is a cache miss on save, and whether the save path strips those fields. Report what you find. Only fix it if the cause is obvious and low-risk.\n\nThen verify the audit reruns with no `fails_unified_filter` finding. Commit with a clear message, push, and bust the cache so the dashboard reflects the corrected counts.\n```"
   }
 ]
