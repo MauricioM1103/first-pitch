@@ -1,23 +1,5 @@
 [
   {
-    "ran_at": "2026-11-19T08:20:20.582545Z",
-    "today": "2026-11-19",
-    "findings": [
-      {
-        "kind": "fails_unified_filter",
-        "severity": "WARNING",
-        "detail": "1 logged pre-game pick(s) don't pass the unified filter \u2014 plays_log save gate drifted (board gate is authoritative, these may be stragglers from a prior filter)"
-      },
-      {
-        "kind": "missing_ai_breakdown",
-        "severity": "INFO",
-        "detail": "2 unified-filter picks lack AI matchup/factors (AI call never fired, cache miss on save, or save path stripped fields)"
-      }
-    ],
-    "finding_count": 2,
-    "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: Data is mostly healthy. The board has 16 rows and 5 picks are logged and pending, with nothing settled, which is normal for 08:20 UTC. One WARNING shows the save gate drifted from the board's unified filter.\n\nFINDINGS:\n- WARNING \u00b7 fails_unified_filter \u00b7 1 of 5 logged pre-game picks does not pass the unified filter. The plays_log save gate has drifted from the authoritative board gate, so this may be a straggler from an older filter. The pick could be showing as a real play when the board would not surface it.\n- INFO \u00b7 missing_ai_breakdown \u00b7 2 unified-filter picks have no AI matchup/factors. Possible causes are the AI call never firing, a cache miss on save, or the save path stripping fields. No fix is required now, but watch for recurrence.\n\n=== PASTE-READY PROMPT ===\n\n```\nFix one issue in the sports-betting dashboard, found by today's UI audit (2026-11-19).\n\nFINDING: fails_unified_filter (WARNING)\n1 logged pre-game pick in plays_log does not pass the unified filter. The plays_log save gate has drifted from the board gate, which is authoritative.\n\nTASKS:\n1. Find the code path that saves picks to plays_log (the save gate) and the unified filter the board uses to select rows. Identify where they differ (thresholds, window/mod checks, market or edge criteria, etc.).\n2. Make the save gate call the same unified filter function the board uses, so there is a single source of truth. Remove any duplicated or legacy filter logic in the save path.\n3. Identify the 1 logged pick that fails the unified filter. Report which pick it is and which criterion it fails. If it is a straggler from an old filter and still pending (not settled), tell me before removing it. Do not delete anything silently.\n4. Add or adjust the audit check for fails_unified_filter so it uses the same shared filter function, so the audit and save gate can't drift apart again.\n\nCONTEXT (no action needed, just don't break it):\n- missing_ai_breakdown (INFO): 2 unified-filter picks lack AI matchup/factors. While in the save path, check whether fields are stripped on save. Fix only if it is an obvious bug. Otherwise just report what you find.\n\nWhen finished, summarize what changed. Then commit, push, and bust the cache so the dashboard reflects the fix.\n```"
-  },
-  {
     "ran_at": "2026-11-19T10:21:48.747201Z",
     "today": "2026-11-19",
     "findings": [
@@ -568,5 +550,18 @@
     ],
     "finding_count": 1,
     "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean. The board shows 16 rows, with 2 picks logged and both pending (0 settled), which is consistent for an 08:05 UTC run. The only finding is INFO-level.\n\n**FINDINGS:**\n- **INFO \u00b7 missing_ai_breakdown** \u00b7 1 of 2 unified-filter picks lacks AI matchup/factors. The cause is unclear: the AI call never fired, a cache miss on save, or the save path stripped the fields. This is a single instance and not blocking. Watch for recurrence; if it repeats across days, investigate the save path.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
+  },
+  {
+    "ran_at": "2026-12-01T09:19:22.813583Z",
+    "today": "2026-12-01",
+    "findings": [
+      {
+        "kind": "missing_ai_breakdown",
+        "severity": "INFO",
+        "detail": "1 unified-filter picks lack AI matchup/factors (AI call never fired, cache miss on save, or save path stripped fields)"
+      }
+    ],
+    "finding_count": 1,
+    "analysis": "DAILY UI AUDIT\n\nOVERALL: Data health looks fine. The board has 16 rows, 2 picks are logged and both are pending, and nothing has settled yet, which is normal for a 09:19Z run. The only finding is INFO-level.\n\nFINDINGS:\n- INFO \u00b7 missing_ai_breakdown \u00b7 1 unified-filter pick has no AI matchup/factors. Possible causes are that the AI call never fired, a cache miss on save, or the save path stripped the fields. This is a single instance and not yet a pattern. Watch whether it recurs; if it does, escalate it to WARNING.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
   }
 ]
