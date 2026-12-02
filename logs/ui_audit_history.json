@@ -1,23 +1,5 @@
 [
   {
-    "ran_at": "2026-11-19T10:21:48.747201Z",
-    "today": "2026-11-19",
-    "findings": [
-      {
-        "kind": "fails_unified_filter",
-        "severity": "WARNING",
-        "detail": "1 logged pre-game pick(s) don't pass the unified filter \u2014 plays_log save gate drifted (board gate is authoritative, these may be stragglers from a prior filter)"
-      },
-      {
-        "kind": "missing_ai_breakdown",
-        "severity": "INFO",
-        "detail": "3 unified-filter picks lack AI matchup/factors (AI call never fired, cache miss on save, or save path stripped fields)"
-      }
-    ],
-    "finding_count": 2,
-    "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: Data is mostly healthy: 16 board rows, 6 picks logged, all pending, and no settlement issues. One save-gate drift is present, plus a minor AI-field gap.\n\nFINDINGS:\n- WARNING \u00b7 fails_unified_filter \u00b7 1 logged pre-game pick doesn't pass the unified filter. The plays_log save gate has drifted from the board gate (the board gate is authoritative), so this is likely a straggler from a prior filter.\n- INFO \u00b7 missing_ai_breakdown \u00b7 3 unified-filter picks lack AI matchup/factors (AI call didn't fire, cache miss on save, or save path stripped fields). No fix requested, but watch it if the count grows.\n\n=== PASTE-READY PROMPT ===\n\n```\nFix the following issue in the sports-betting dashboard. It comes from today's UI audit (2026-11-19).\n\nWARNING \u00b7 kind: fails_unified_filter\n1 logged pre-game pick doesn't pass the unified filter. The plays_log save gate has drifted from the board's unified filter, and the board gate is authoritative.\n\nTasks:\n1. Find the save path that writes to plays_log (the save gate) and the unified filter used by the board. Identify every condition where they differ (thresholds, window/mod checks, market or sport allowlists, etc.).\n2. Make the save gate call the same unified filter function the board uses. Do not keep a duplicated copy of the logic. If a shared function doesn't exist, extract one and use it in both places.\n3. Identify today's offending pick by running the audit's fails_unified_filter check. Report which pick it is and which condition it fails. Decide whether it's a stale straggler from an older filter version. If so, remove it from plays_log, but only if it is pending and pre-game. Never touch settled picks.\n4. Add a regression test or assertion: any pick that passes the save gate must also pass the unified filter, so the audit's fails_unified_filter count stays at 0.\n\nContext only (no fix required): missing_ai_breakdown (INFO) shows 3 unified-filter picks without AI matchup/factors. While in the save path, check whether the fields are being stripped on save. Only fix it if the cause is obvious and low-risk.\n\nWhen finished: run the tests, commit with a clear message (e.g. \"Unify plays_log save gate with board filter\"), push, and bust the cache so the UI reflects the corrected data.\n```"
-  },
-  {
     "ran_at": "2026-11-20T08:04:03.368322Z",
     "today": "2026-11-20",
     "findings": [
@@ -563,5 +545,12 @@
     ],
     "finding_count": 1,
     "analysis": "DAILY UI AUDIT\n\nOVERALL: Data health looks fine. The board has 16 rows, 2 picks are logged and both are pending, and nothing has settled yet, which is normal for a 09:19Z run. The only finding is INFO-level.\n\nFINDINGS:\n- INFO \u00b7 missing_ai_breakdown \u00b7 1 unified-filter pick has no AI matchup/factors. Possible causes are that the AI call never fired, a cache miss on save, or the save path stripped the fields. This is a single instance and not yet a pattern. Watch whether it recurs; if it does, escalate it to WARNING.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
+  },
+  {
+    "ran_at": "2026-12-02T08:01:09.699379Z",
+    "today": "2026-12-02",
+    "findings": [],
+    "finding_count": 0,
+    "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean for 2026-12-02. The audit ran early (08:01 UTC) with 18 board rows and 1 logged pick, which is pending with 0 settled. The counts reconcile (1 = 0 + 1).\n\n**FINDINGS:**\n- None. `finding_count` is 0, and no defaulted values, stale caches, bad counts, or graded-before-kickoff issues were reported.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
   }
 ]
