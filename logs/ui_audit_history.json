@@ -1,18 +1,5 @@
 [
   {
-    "ran_at": "2026-11-20T08:04:03.368322Z",
-    "today": "2026-11-20",
-    "findings": [
-      {
-        "kind": "fails_unified_filter",
-        "severity": "WARNING",
-        "detail": "2 logged pre-game pick(s) don't pass the unified filter \u2014 plays_log save gate drifted (board gate is authoritative, these may be stragglers from a prior filter)"
-      }
-    ],
-    "finding_count": 1,
-    "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: Data is mostly healthy: 19 board rows, 2 picks logged and pending, nothing settled yet (normal at 08:04 UTC). One WARNING shows the pick-save gate and the board's unified filter disagree.\n\nFINDINGS:\n- WARNING \u00b7 fails_unified_filter \u00b7 Both logged pre-game picks (2 of 2) fail the unified filter. The plays_log save gate has drifted from the authoritative board gate, so these may be stragglers from an older filter. They could show in the UI or count toward the record even though the board wouldn't surface them.\n\n=== PASTE-READY PROMPT ===\n\n```\nFix the audit finding `fails_unified_filter` (WARNING) for 2026-11-20: 2 logged pre-game picks in plays_log do not pass the unified filter. The board gate is authoritative, and the plays_log save gate has drifted from it.\n\n1. Locate the plays_log save gate (the code that decides whether a pick is written to plays_log) and the unified filter used by the board. Diff their conditions (thresholds, window/mod checks, market eligibility, etc.).\n\n2. Fix the drift: make the save gate call the same unified filter function the board uses, instead of keeping its own copy of the conditions. If a shared function doesn't exist, extract one and have both paths import it.\n\n3. Inspect today's 2 pending picks in plays_log that fail the unified filter. Report which condition each fails and whether they were saved by an older filter version. Do NOT delete or modify them automatically. List them and recommend whether to void or keep each. Since they are pending and not settled, they should not affect the record yet. Confirm that.\n\n4. Add a regression test or assertion: any pick that passes the save gate must also pass the unified filter. Log a warning if they diverge.\n\n5. Re-run the UI audit and confirm `fails_unified_filter` is gone, or only flags the known pre-fix stragglers.\n\nWhen done, commit with a clear message (e.g. \"Unify plays_log save gate with board filter\"), push, and bust the cache so the dashboard reflects the change.\n```"
-  },
-  {
     "ran_at": "2026-11-20T10:20:52.979078Z",
     "today": "2026-11-20",
     "findings": [
@@ -552,5 +539,12 @@
     "findings": [],
     "finding_count": 0,
     "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean for 2026-12-02. The audit ran early (08:01 UTC) with 18 board rows and 1 logged pick, which is pending with 0 settled. The counts reconcile (1 = 0 + 1).\n\n**FINDINGS:**\n- None. `finding_count` is 0, and no defaulted values, stale caches, bad counts, or graded-before-kickoff issues were reported.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
+  },
+  {
+    "ran_at": "2026-12-02T09:15:04.862267Z",
+    "today": "2026-12-02",
+    "findings": [],
+    "finding_count": 0,
+    "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean. The audit ran at 09:15 UTC with 18 board rows, 1 pick logged (1 pending, 0 settled), and the counts reconcile. The low activity is normal for this hour.\n\n**FINDINGS:**\n- None. The audit reported `finding_count: 0`, and nothing in the data looks broken or misleading.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed. Everything is clean. Skip the commit."
   }
 ]
