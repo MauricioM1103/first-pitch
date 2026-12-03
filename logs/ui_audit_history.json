@@ -1,23 +1,5 @@
 [
   {
-    "ran_at": "2026-11-20T10:20:52.979078Z",
-    "today": "2026-11-20",
-    "findings": [
-      {
-        "kind": "fails_unified_filter",
-        "severity": "WARNING",
-        "detail": "2 logged pre-game pick(s) don't pass the unified filter \u2014 plays_log save gate drifted (board gate is authoritative, these may be stragglers from a prior filter)"
-      },
-      {
-        "kind": "today_all_rows_empty",
-        "severity": "CRITICAL",
-        "detail": "all 19 rendered board rows have 0 picks \u2014 board will render blank"
-      }
-    ],
-    "finding_count": 2,
-    "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: The board is in bad shape. All 19 rendered rows carry 0 picks, so it will display blank even though 2 picks are logged and pending. The 2 logged picks also fail the unified filter, which points to drift in the save gate.\n\nFINDINGS:\n- CRITICAL \u00b7 today_all_rows_empty \u00b7 All 19 rendered board rows show 0 picks, so the board renders blank. 2 picks are logged (both pending), so this is a render or join problem rather than a quiet day. The cause could be the unified filter excluding everything, or a mismatch between the picks and the rows.\n- WARNING \u00b7 fails_unified_filter \u00b7 2 logged pre-game picks don't pass the unified filter. The `plays_log` save gate has drifted from the board gate, which is authoritative. These may be stragglers from an older filter. They may also be the reason for the blank board.\n\nNote that the two findings are likely related. Check the filter drift first.\n\n=== PASTE-READY PROMPT ===\n\n```\nFix two dashboard audit findings from 2026-11-20. Make the fixes, then commit, push, and bust the cache.\n\n1. CRITICAL `today_all_rows_empty`: all 19 rendered board rows show 0 picks, so the board renders blank. 2 picks are logged and pending.\n   - Find the code that builds the board rows and attaches picks to them (the pick-to-row join/aggregation). Check the join key (game ID, team name normalization, date/timezone) between `plays_log` and the board rows.\n   - Check whether the unified filter is applied at render time and drops both picks. Determine whether the cause is the filter, the join, or both.\n   - Fix the root cause so the 2 logged picks render on their rows. Don't hardcode counts.\n   - Add a guard: if board_rows > 0 and picks_logged > 0 but every row shows 0 picks, log a loud warning instead of silently rendering blank.\n\n2. WARNING `fails_unified_filter`: 2 logged pre-game picks don't pass the unified filter.\n   - Find the `plays_log` save gate. It has drifted from the board's unified filter, which is authoritative.\n   - Make the save gate call the same shared unified-filter function as the board, rather than keeping a duplicate copy of the logic. This stops it drifting again.\n   - Identify the 2 logged picks. If they are stale stragglers from the old filter, remove or flag them using the project's existing convention. Do not silently delete graded or settled picks. If they should pass the filter, fix the filter.\n\nAfter the changes:\n- Re-run the UI audit and confirm that `today_all_rows_empty` and `fails_unified_filter` are both gone.\n- Confirm the board shows the expected pick count and that the settled and pending counts still reconcile with the picks logged.\n- Commit with a clear message, push, and bust the dashboard cache so the fix shows up live.\n```"
-  },
-  {
     "ran_at": "2026-11-21T08:00:26.900963Z",
     "today": "2026-11-21",
     "findings": [
@@ -546,5 +528,12 @@
     "findings": [],
     "finding_count": 0,
     "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean. The audit ran at 09:15 UTC with 18 board rows, 1 pick logged (1 pending, 0 settled), and the counts reconcile. The low activity is normal for this hour.\n\n**FINDINGS:**\n- None. The audit reported `finding_count: 0`, and nothing in the data looks broken or misleading.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed. Everything is clean. Skip the commit."
+  },
+  {
+    "ran_at": "2026-12-03T08:00:59.192096Z",
+    "today": "2026-12-03",
+    "findings": [],
+    "finding_count": 0,
+    "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: Data health is clean. The board shows 18 rows, 4 picks are logged and all 4 are pending, none settled. The counts are consistent (4 = 0 + 4), and the audit ran at 08:00 UTC, so no settlements are expected yet.\n\nFINDINGS:\n- None. The integrity report returned 0 findings.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
   }
 ]
