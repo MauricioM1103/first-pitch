@@ -1,28 +1,5 @@
 [
   {
-    "ran_at": "2026-11-21T08:00:26.900963Z",
-    "today": "2026-11-21",
-    "findings": [
-      {
-        "kind": "fails_unified_filter",
-        "severity": "WARNING",
-        "detail": "27 logged pre-game pick(s) don't pass the unified filter \u2014 plays_log save gate drifted (board gate is authoritative, these may be stragglers from a prior filter)"
-      },
-      {
-        "kind": "missing_ai_breakdown",
-        "severity": "INFO",
-        "detail": "5 unified-filter picks lack AI matchup/factors (AI call never fired, cache miss on save, or save path stripped fields)"
-      },
-      {
-        "kind": "over_daily_cap",
-        "severity": "WARNING",
-        "detail": "34 picks logged today (unified-filter target is <=10/day); filter may need tightening"
-      }
-    ],
-    "finding_count": 3,
-    "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: The board is populated (99 rows) and all 34 logged picks are pending, which is normal for 08:00. The save gate has drifted: 34 picks were logged against a target of \u226410, and 27 of them fail the unified filter.\n\nFINDINGS:\n- WARNING \u00b7 fails_unified_filter \u00b7 27 of 34 logged pre-game picks don't pass the unified filter. The plays_log save gate is out of sync with the authoritative board gate.\n- WARNING \u00b7 over_daily_cap \u00b7 34 picks logged vs. the \u226410/day target. This is probably the same root cause as the finding above (the save gate is looser than the board filter). Only 7 picks currently pass the filter.\n- INFO \u00b7 missing_ai_breakdown \u00b7 5 unified-filter picks lack AI matchup/factors. No code change is needed unless it recurs. It may be a cache miss, or the save path may be stripping fields.\n\n=== PASTE-READY PROMPT ===\n\n```\nFix two related issues in the sports-betting dashboard's pick-logging path. The daily UI audit on 2026-11-21 flagged them.\n\n1. kind=fails_unified_filter (WARNING): 27 of 34 logged pre-game picks in plays_log don't pass the unified filter. The board gate is authoritative, but the plays_log save gate has drifted.\n   - Locate the code that writes to plays_log (the save/log-pick path).\n   - Make it call the same unified-filter function the board uses. Do not keep a duplicate or older filter. Refactor to a single shared function if needed.\n   - Picks that fail the filter must not be saved.\n\n2. kind=over_daily_cap (WARNING): 34 picks were logged today against a unified-filter target of \u226410/day. This is likely a symptom of #1.\n   - After fixing #1, check whether the daily cap (\u226410) is enforced at save time. If it isn't, add enforcement: rank by the filter's existing score/edge and drop the rest.\n   - Check for repeated or concurrent save runs that re-log picks (dedupe by game + market + side).\n   - Report how many of today's 34 picks would survive the fixed gate.\n\nDo not delete or modify the existing 34 pending picks for today until you've told me which 27 fail the filter. List them first and let me decide whether to purge them.\n\nOptional (INFO, don't block on it): 5 unified-filter picks lack AI matchup/factors (kind=missing_ai_breakdown). If it's easy to find, check whether the save path strips these fields or whether the AI call is skipped on a cache miss. Report what you find, but don't make speculative changes.\n\nWhen done: run the relevant tests or a dry run of the save path against today's board, then commit with a clear message, push, and bust the cache so the UI reflects the corrected pick log.\n```"
-  },
-  {
     "ran_at": "2026-11-21T09:16:03.916540Z",
     "today": "2026-11-21",
     "findings": [
@@ -535,5 +512,12 @@
     "findings": [],
     "finding_count": 0,
     "analysis": "=== DAILY UI AUDIT ===\n\nOVERALL: Data health is clean. The board shows 18 rows, 4 picks are logged and all 4 are pending, none settled. The counts are consistent (4 = 0 + 4), and the audit ran at 08:00 UTC, so no settlements are expected yet.\n\nFINDINGS:\n- None. The integrity report returned 0 findings.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
+  },
+  {
+    "ran_at": "2026-12-03T09:42:02.722790Z",
+    "today": "2026-12-03",
+    "findings": [],
+    "finding_count": 0,
+    "analysis": "=== DAILY UI AUDIT ===\n\n**OVERALL:** Data health is clean. The board has 18 rows and 4 picks are logged, all pending with none settled. That is expected for a 09:42 UTC run, and the counts reconcile (4 = 0 settled + 4 pending).\n\n**FINDINGS:**\n- None. The audit emitted 0 findings, and nothing in the counts looks defaulted, stale, or graded early.\n\n=== PASTE-READY PROMPT ===\n\nNo code changes needed \u2014 everything is clean. Skip the commit."
   }
 ]
